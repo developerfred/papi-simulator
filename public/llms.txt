@@ -1,0 +1,18 @@
+# PAPI Simulator
+
+> Interactive Polkadot API (`polkadot-api`) playground, blockchain explorer dashboard, and multi-parachain smart contract studio with in-browser WASM Solidity compilation.
+
+PAPI Simulator helps developers learn `polkadot-api`, inspect live Polkadot/Kusama/Paseo/Westend chains, compile Solidity contracts in the browser via WebAssembly (EVM & PolkaVM/`pallet-revive`), validate ink! `.contract` bundles, and simulate or broadcast smart contract deployments across compatible parachains.
+
+## Key Routes
+
+- [Playground](https://papi-simulator.aipop.fun/): Interactive code editor with live preview, curated `polkadot-api` examples, and network switcher.
+- [Contract Studio](https://papi-simulator.aipop.fun/contracts): Build, compile in-browser with WASM, simulate (dry-run), and deploy smart contracts across Polkadot Asset Hub, Kusama Asset Hub, Paseo Asset Hub, Westend Asset Hub, Moonbeam, Moonriver, Astar, Shiden, Acala, Karura, Unique, Quartz, HydraDX, Phala, and Pop Network.
+- [Blockchain Dashboard](https://papi-simulator.aipop.fun/dashboard): Explorer, account balances, event monitor, and transaction builder with XCM V4 support.
+- [Brand Kit](https://papi-simulator.aipop.fun/brand-kit): Official logos and visual assets.
+
+## Detailed Reference
+
+- [Full LLM Context](https://papi-simulator.aipop.fun/llms-full.txt): Complete architecture, supported runtimes, network matrix, and FAQ.
+- [Sitemap](https://papi-simulator.aipop.fun/sitemap.xml): XML sitemap for search and answer engines.
+- [GitHub Repository](https://github.com/developerfred/papi-simulator): MIT-licensed source code.
