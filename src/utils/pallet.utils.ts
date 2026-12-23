@@ -22,6 +22,7 @@ export const PALLET_MAPPINGS: Record<string, string[]> = {
 
     
     contracts: ['contracts'],
+    revive: ['revive'],
     evm: ['evm', 'ethereum', 'moonbeam', 'frontier'],
 
     
