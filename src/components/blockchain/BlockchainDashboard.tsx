@@ -597,6 +597,12 @@ const DashboardHeader = memo<{
 
 					{WalletButton}
 
+					<Link href="/contracts">
+						<Button variant="outline" size="sm">
+							Contract Studio
+						</Button>
+					</Link>
+
 					<Link href="/">
 						<Button variant="secondary" size="sm">
 							Back to Playground
