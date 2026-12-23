@@ -61,8 +61,8 @@ export class NetworkManager {
             const files = await fs.readdir(metadataDir);
 
             return files
-                .filter(file => file.endsWith('.json'))
-                .map(file => file.replace('.json', ''));
+                .filter(file => file.endsWith('.scale') || file.endsWith('.json'))
+                .map(file => file.replace(/\.(scale|json)$/, ''));
         } catch (error) {
             console.warn('Could not read PAPI metadata, using default chains');
             return Object.keys(CHAIN_CONFIG);

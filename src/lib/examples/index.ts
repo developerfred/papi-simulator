@@ -6,41 +6,29 @@ import { OpenGovExample } from "./OpenGovExample";
 import { CoretimeExample } from "./CoretimeExample";
 import { PeopleChainExample } from "./PeopleChainExample";
 import { XcmV4Example } from "./XcmV4Example";
-
-
-
-
-
-
 import { SimpleTransferExample } from "./SimpleTransferExample";
 import { NetworkDashboardExample } from "./NetworkDashboardExample";
 import { AccountBalanceCheckerExample } from "./AccountBalanceCheckerExample";
 import { WalletTransferExample } from "./WalletTransferExample";
-	new XcmV4Example(),
-
 import { AcalaDeFiExample } from "./AcalaDeFiExample";
-	new PeopleChainExample(),
-
-import type { Example, ExampleLevel } from "../types/example";
-	new CoretimeExample(),
-
 import { PolkadotGovernanceExample } from "./PolkadotGovernanceExample";
-	new OpenGovExample(),
-
-
-	new AssetHubExample(),
-
-	new StakingOperationsExample(),
+import type { Example, ExampleLevel } from "../types/example";
 
 exampleRegistry.registerMany([
 	new AccountBalanceCheckerExample(),
-	new SimpleTransferExample(),			
+	new SimpleTransferExample(),
 	new NetworkDashboardExample(),
 	// @ts-ignore
-  	new WalletTransferExample(),
+	new WalletTransferExample(),
 	new AcalaDeFiExample(),
 	// @ts-ignore
 	new PolkadotGovernanceExample(),
+	new XcmV4Example(),
+	new PeopleChainExample(),
+	new CoretimeExample(),
+	new OpenGovExample(),
+	new AssetHubExample(),
+	new StakingOperationsExample(),
 ]);
 
 exampleRegistry.setDefaultExample("account-balance");

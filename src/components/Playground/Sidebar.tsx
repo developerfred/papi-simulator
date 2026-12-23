@@ -90,7 +90,7 @@ export default function Sidebar({
 					</ActionButton>
 
 					<div
-						className="border-t my-2 pt-2"
+						className="border-t my-2 pt-2 space-y-2"
 						style={{ borderColor: getColor("divider") }}
 					>
 						<Link href="/dashboard">
@@ -117,6 +117,32 @@ export default function Sidebar({
 									<rect x="3" y="14" width="7" height="7"></rect>
 								</svg>
 								Blockchain Dashboard
+							</Button>
+						</Link>
+
+						<Link href="/contracts">
+							<Button
+								variant="outline"
+								fullWidth
+								size="md"
+								className="flex items-center justify-center"
+							>
+								<svg
+									width="16"
+									height="16"
+									viewBox="0 0 24 24"
+									className="mr-2"
+									fill="none"
+									stroke={getNetworkColor("primary")}
+									strokeWidth="2"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+								>
+									<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+									<polyline points="14 2 14 8 20 8"></polyline>
+									<line x1="9" y1="15" x2="15" y2="15"></line>
+								</svg>
+								Contract Studio
 							</Button>
 						</Link>
 					</div>
