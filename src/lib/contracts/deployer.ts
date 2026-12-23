@@ -1,5 +1,6 @@
 import { ApiPromise, WsProvider } from "@polkadot/api";
 import { web3Enable, web3FromAddress } from "@polkadot/extension-dapp";
+import { appendConstructorArgs, encodeConstructorArgs } from "./compiler/abiEncoder";
 import type {
 	ContractChainConfig,
 	DeployParams,
@@ -90,16 +91,7 @@ export function detectContractRuntime(api: ApiPromise): RuntimeCapabilityCheck {
 }
 
 function encodeConstructorData(constructorArgs: Record<string, string>): string {
-	const values = Object.values(constructorArgs).filter((v) => v.trim().length > 0);
-	if (values.length === 0) return "0x";
-	const raw = values.join(":");
-	const bytes = new TextEncoder().encode(raw);
-	return (
-		"0x" +
-		Array.from(bytes)
-			.map((b) => b.toString(16).padStart(2, "0"))
-			.join("")
-	);
+	return encodeConstructorArgs([], constructorArgs);
 }
 
 function buildExplorerTxUrl(chain: ContractChainConfig, txHash?: string): string | undefined {
@@ -258,12 +250,14 @@ export async function executeLiveContractDeploy(
 				}
 			}
 			pushLog("✍️ Sending contract creation transaction to wallet...");
+			const encodedArgs = encodeConstructorData(params.constructorArgs);
+			const initCode = appendConstructorArgs(params.artifact.codeHex, encodedArgs);
 			const txHash = (await eth.request({
 				method: "eth_sendTransaction",
 				params: [
 					{
 						from: accounts[0],
-						data: params.artifact.codeHex,
+						data: initCode,
 						value: params.value && params.value !== "0" ? `0x${BigInt(params.value).toString(16)}` : "0x0",
 					},
 				],
