@@ -18,6 +18,7 @@ import {
 	Wallet,
 	ArrowLeft,
 	ShieldCheck,
+	Cpu,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useWallet } from "@/hooks/useWallet";
@@ -32,6 +33,9 @@ import {
 	loadDeployHistory,
 	saveDeployResult,
 	clearDeployHistory,
+	compileContractInBrowser,
+	type CompileResult,
+	type CompilerTarget,
 	type ContractChainConfig,
 	type ContractRuntime,
 	type ContractTemplate,
@@ -74,6 +78,9 @@ export default function ContractStudio() {
 	const [storageDepositLimit, setStorageDepositLimit] = useState<string>("0");
 
 	const [isDeploying, setIsDeploying] = useState<boolean>(false);
+	const [isCompiling, setIsCompiling] = useState<boolean>(false);
+	const [compileTarget, setCompileTarget] = useState<CompilerTarget>("evm");
+	const [compileResult, setCompileResult] = useState<CompileResult | null>(null);
 	const [consoleLogs, setConsoleLogs] = useState<string[]>([]);
 	const [sessionResults, setSessionResults] = useState<DeployResult[]>([]);
 	const [history, setHistory] = useState<DeployResult[]>([]);
@@ -242,6 +249,48 @@ export default function ContractStudio() {
 		navigator.clipboard.writeText(selectedTemplate.buildCommand);
 		toast.success("Build command copied!");
 	}, [selectedTemplate.buildCommand]);
+
+	const handleCompileInBrowser = useCallback(async () => {
+		if (selectedTemplate.language !== "solidity") {
+			toast.error(
+				"In-browser WASM compilation currently supports Solidity (EVM & PolkaVM). For ink!/Rust, upload your compiled `.contract` file.",
+			);
+			return;
+		}
+		setIsCompiling(true);
+		setCompileResult(null);
+		setConsoleLogs((prev) => [
+			...prev,
+			`⚡ Compiling ${selectedTemplate.name} for ${compileTarget.toUpperCase()} in browser WASM worker...`,
+		]);
+		try {
+			const res = await compileContractInBrowser({
+				sourceCode,
+				target: compileTarget,
+				optimize: true,
+				runs: 200,
+			});
+			setCompileResult(res);
+			if (res.success && res.artifact) {
+				setArtifact(res.artifact);
+				setConsoleLogs((prev) => [
+					...prev,
+					`✅ Compiled ${res.contractName} (${res.compilerVersion}) in ${res.durationMs}ms${res.cacheHit ? " [CACHE HIT]" : ""}`,
+				]);
+				toast.success(
+					res.cacheHit
+						? `Compiled from cache (${res.contractName})`
+						: `Compiled ${res.contractName} in ${res.durationMs}ms`,
+				);
+			} else {
+				const errMsg = res.diagnostics[0]?.message || "Compilation failed.";
+				setConsoleLogs((prev) => [...prev, `❌ ${errMsg}`]);
+				toast.error(errMsg);
+			}
+		} finally {
+			setIsCompiling(false);
+		}
+	}, [selectedTemplate, compileTarget, sourceCode]);
 
 	const handleExportResults = useCallback(() => {
 		const payload = JSON.stringify(
@@ -419,6 +468,61 @@ export default function ContractStudio() {
 								className="w-full font-mono text-xs p-3 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-950 text-gray-100 focus:outline-none focus:ring-2 focus:ring-pink-500"
 								aria-label="Contract source code"
 							/>
+
+							<div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+								<div className="flex items-center gap-2">
+									<select
+										value={compileTarget}
+										onChange={(e) => setCompileTarget(e.target.value as CompilerTarget)}
+										className="text-xs px-2.5 py-1.5 rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900"
+										aria-label="Select WASM compiler target"
+									>
+										<option value="evm">Target: EVM (solc WASM)</option>
+										<option value="polkavm">Target: PolkaVM (resolc WASM)</option>
+									</select>
+									<Button
+										variant="primary"
+										size="sm"
+										onClick={handleCompileInBrowser}
+										disabled={isCompiling || selectedTemplate.language !== "solidity"}
+										className="flex items-center gap-1.5"
+									>
+										<Cpu className="w-4 h-4" />
+										{isCompiling ? "Compiling WASM..." : "Compile in Browser"}
+									</Button>
+								</div>
+								{selectedTemplate.language !== "solidity" && (
+									<span className="text-[11px] text-amber-600 dark:text-amber-400">
+										ink!/Rust uses local CLI (`cargo contract build`) + upload below.
+									</span>
+								)}
+							</div>
+
+							{compileResult && (
+								<div
+									className={`p-3 rounded-lg border text-xs space-y-1 ${
+										compileResult.success
+											? "border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-800"
+											: "border-red-300 bg-red-50 dark:bg-red-950/30 dark:border-red-800"
+									}`}
+								>
+									<div className="font-semibold flex items-center justify-between">
+										<span>
+											{compileResult.success ? "✅ Build succeeded" : "❌ Build failed"} —{" "}
+											{compileResult.compilerVersion}
+										</span>
+										<span className="font-mono text-[10px]">
+											{compileResult.durationMs}ms
+											{compileResult.cacheHit ? " • CACHE" : ""}
+										</span>
+									</div>
+									{compileResult.diagnostics.slice(0, 4).map((d, i) => (
+										<div key={i} className="font-mono text-[11px] break-all">
+											[{d.severity.toUpperCase()}] {d.message}
+										</div>
+									))}
+								</div>
+							)}
 						</Card>
 
 						{/* Artifact Upload */}
