@@ -1,0 +1,50 @@
+# PAPI Simulator — Full Technical Reference for AI & Answer Engines
+
+> Interactive Polkadot API (`polkadot-api`) playground, blockchain dashboard, and smart contract studio.
+
+- Canonical URL: https://papi-simulator.aipop.fun
+- Repository: https://github.com/developerfred/papi-simulator
+- License: MIT
+- Tech Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, `polkadot-api`, `@polkadot/api`, Web Workers, WebAssembly.
+
+## Supported Smart Contract Runtimes
+
+Polkadot does not execute smart contracts directly on relay chains or non-contract system parachains (People, Bridge Hub, Collectives, Coretime). Contract Studio classifies every network into one of three contract runtimes (or `none`):
+
+1. **PolkaVM / `pallet-revive`** (`solidity`, `ink!`, `rust-polkavm`)
+   - Polkadot Asset Hub (Para #1000)
+   - Kusama Asset Hub (Para #1000)
+   - Paseo Asset Hub / Passet Hub (Para #1000, chainId `420420422`)
+   - Westend Asset Hub (Para #1000, chainId `420420421`)
+2. **WASM / `pallet-contracts`** (`ink!`)
+   - Astar (Para #2006)
+   - Shiden (Para #2007)
+   - Phala Network (Para #2035)
+   - Pop Network Paseo (Para #4001)
+3. **EVM / Frontier** (`solidity`)
+   - Moonbeam (Para #2004, chainId `1284`)
+   - Moonriver (Para #2023, chainId `1285`)
+   - Acala (Para #2000, chainId `787`)
+   - Karura (Para #2000, chainId `686`)
+   - Unique Network (Para #2037, chainId `8880`)
+   - Quartz (Para #2095, chainId `8881`)
+   - Hydration / HydraDX (Para #2034, chainId `222222`)
+
+## In-Browser WASM Compilation
+
+- **Solidity → EVM**: Lazy-loaded `solc` WASM (`soljson-v0.8.28`) running inside a dedicated Web Worker.
+- **Solidity → PolkaVM**: Lazy-loaded `@parity/resolc` WASM hook inside the Web Worker (requires `@parity/resolc` in the build, or upload a compiled `.polkavm` artifact).
+- **ink! / Rust**: Build locally with `cargo contract build --release` and upload the `.contract` bundle.
+- **Caching**: SHA-256 content-hashed cache backed by IndexedDB with in-memory fallback.
+- **ABI Encoding**: Pure-TypeScript encoder supporting `uint*`, `int*`, `bool`, `address`, `string`, and `bytes`.
+
+## Frequently Asked Questions
+
+### What is PAPI Simulator?
+PAPI Simulator is a browser-based interactive playground, blockchain explorer dashboard, and smart contract studio for the Polkadot ecosystem built on `polkadot-api` (PAPI) and Next.js.
+
+### Which Polkadot networks support smart contracts?
+Polkadot, Kusama, Paseo, and Westend Asset Hubs support `pallet-revive` (PolkaVM). Pop Network, Astar, Shiden, and Phala support `pallet-contracts` (WASM/ink!). Moonbeam, Moonriver, Acala, Karura, Unique, Quartz, and Hydration support EVM (Frontier).
+
+### Can I test deployments without spending real tokens?
+Yes. Contract Studio defaults to Dry-Run / Simulate mode to validate artifacts, runtime compatibility, constructor arguments, and deployment plans before switching to Live On-Chain Deploy with a wallet.
